@@ -1,238 +1,146 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { AgGridReact } from 'ag-grid-react';
+import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import './EmployeeDataGrid.css';
+
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 const EmployeeDataGrid = ({ employees }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const gridRef = useRef(null);
 
-  // Column definitions
   const columnDefs = [
-    {
-      headerName: 'ID',
-      field: 'id',
-      width: 70,
-      sortable: true,
-      filter: true,
-    },
-    {
-      headerName: 'First Name',
-      field: 'firstName',
-      sortable: true,
-      filter: true,
-      flex: 1,
-      minWidth: 120,
-    },
-    {
-      headerName: 'Last Name',
-      field: 'lastName',
-      sortable: true,
-      filter: true,
-      flex: 1,
-      minWidth: 120,
-    },
+    { headerName: 'First Name', field: 'firstName', flex: 1, minWidth: 120 },
+    { headerName: 'Last Name', field: 'lastName', flex: 1, minWidth: 120 },
+
     {
       headerName: 'Email',
       field: 'email',
-      sortable: true,
-      filter: true,
-      flex: 1,
-      minWidth: 180,
+      flex: 2,
+      minWidth: 220,
     },
-    {
-      headerName: 'Department',
-      field: 'department',
-      sortable: true,
-      filter: true,
-      flex: 1,
-      minWidth: 120,
-    },
-    {
-      headerName: 'Position',
-      field: 'position',
-      sortable: true,
-      filter: true,
-      flex: 1,
-      minWidth: 150,
-    },
+
+    { headerName: 'Department', field: 'department', flex: 1.2, minWidth: 140 },
+    { headerName: 'Position', field: 'position', flex: 1.5, minWidth: 160 },
+
     {
       headerName: 'Salary',
       field: 'salary',
-      sortable: true,
-      filter: 'agNumberColumnFilter',
-      width: 100,
-      valueFormatter: (params) => {
-        if (params.value === null || params.value === undefined) {
-          return '';
-        }
-        return '$' + params.value.toLocaleString();
-      },
-    },
-    {
-      headerName: 'Age',
-      field: 'age',
-      sortable: true,
-      filter: 'agNumberColumnFilter',
-      width: 80,
-    },
-    {
-      headerName: 'Location',
-      field: 'location',
-      sortable: true,
-      filter: true,
       flex: 1,
-      minWidth: 110,
+      minWidth: 120,
+      valueFormatter: (p) =>
+        p.value ? `$${p.value.toLocaleString()}` : '',
     },
-    {
-      headerName: 'Hire Date',
-      field: 'hireDate',
-      sortable: true,
-      filter: true,
-      width: 120,
-    },
-    {
-      headerName: 'Performance Rating',
-      field: 'performanceRating',
-      sortable: true,
-      filter: 'agNumberColumnFilter',
-      width: 130,
-    },
-    {
-      headerName: 'Projects Completed',
-      field: 'projectsCompleted',
-      sortable: true,
-      filter: 'agNumberColumnFilter',
-      width: 140,
-    },
+
+    { headerName: 'Age', field: 'age', flex: 0.6, minWidth: 80 },
+    { headerName: 'Location', field: 'location', flex: 1.2, minWidth: 140 },
+    { headerName: 'Hire Date', field: 'hireDate', flex: 1, minWidth: 130 },
+    { headerName: 'Rating', field: 'performanceRating', flex: 0.7, minWidth: 100 },
+    { headerName: 'Projects', field: 'projectsCompleted', flex: 0.7, minWidth: 100 },
+
     {
       headerName: 'Status',
       field: 'isActive',
-      sortable: true,
-      filter: true,
-      width: 90,
-      cellRenderer: (params) => (
-        <span className={params.value ? 'status-active' : 'status-inactive'}>
-          {params.value ? 'Active' : 'Inactive'}
-        </span>
-      ),
+      flex: 0.8,
+      minWidth: 110,
+      valueFormatter: (params) => (params.value ? 'Active' : 'Inactive'),
     },
+
     {
       headerName: 'Skills',
       field: 'skills',
-      flex: 1,
-      minWidth: 150,
-      cellRenderer: (params) => {
-        if (!params.value) return '';
-        return params.value.join(', ');
-      },
+      flex: 2.5,
+      minWidth: 260,
+      valueFormatter: (params) => params.value?.join(', ') || '',
     },
+
     {
       headerName: 'Manager',
       field: 'manager',
-      sortable: true,
-      filter: true,
-      flex: 1,
-      minWidth: 140,
+      flex: 1.2,
+      minWidth: 160,
       valueFormatter: (params) => params.value || 'N/A',
     },
   ];
 
+  // ✅ Tooltip for ALL columns
   const defaultColDef = {
     sortable: true,
     filter: true,
     resizable: true,
+    tooltipValueGetter: (params) => {
+      if (!params.value) return '';
+
+      if (Array.isArray(params.value)) {
+        return params.value.join(', ');
+      }
+
+      return params.value.toString();
+    },
   };
 
-  // Filter data based on search term
+  // ✅ Search
   const filteredData = useMemo(() => {
-    if (!searchTerm.trim()) {
-      return employees;
-    }
+    if (!searchTerm.trim()) return employees;
 
-    const lowerSearchTerm = searchTerm.toLowerCase();
-    return employees.filter((employee) => {
-      return (
-        employee.id.toString().includes(lowerSearchTerm) ||
-        employee.firstName.toLowerCase().includes(lowerSearchTerm) ||
-        employee.lastName.toLowerCase().includes(lowerSearchTerm) ||
-        employee.email.toLowerCase().includes(lowerSearchTerm) ||
-        employee.department.toLowerCase().includes(lowerSearchTerm) ||
-        employee.position.toLowerCase().includes(lowerSearchTerm) ||
-        employee.location.toLowerCase().includes(lowerSearchTerm) ||
-        employee.hireDate.includes(lowerSearchTerm) ||
-        (employee.manager && employee.manager.toLowerCase().includes(lowerSearchTerm)) ||
-        employee.skills.some((skill) =>
-          skill.toLowerCase().includes(lowerSearchTerm)
-        ) ||
-        (employee.isActive ? 'active' : 'inactive').includes(lowerSearchTerm) ||
-        employee.age.toString().includes(lowerSearchTerm) ||
-        employee.salary.toString().includes(lowerSearchTerm) ||
-        employee.performanceRating.toString().includes(lowerSearchTerm) ||
-        employee.projectsCompleted.toString().includes(lowerSearchTerm)
-      );
-    });
+    const term = searchTerm.toLowerCase();
+
+    return employees.filter((e) =>
+      Object.values({
+        ...e,
+        skills: e.skills?.join(' '),
+        status: e.isActive ? 'active' : 'inactive',
+      })
+        .join(' ')
+        .toLowerCase()
+        .includes(term)
+    );
   }, [employees, searchTerm]);
-
-  const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value);
-  };
-
-  const clearSearch = () => {
-    setSearchTerm('');
-  };
 
   return (
     <div className="employee-grid-main">
+      {/* Search */}
       <div className="search-container">
         <div className="search-input-wrapper">
           <input
             type="text"
             className="global-search"
-            placeholder="Search by name, email, department, position, location, skills, or any field..."
+            placeholder="Search anything..."
             value={searchTerm}
-            onChange={handleSearchChange}
-            aria-label="Global search"
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
           {searchTerm && (
             <button
               className="clear-search-btn"
-              onClick={clearSearch}
-              aria-label="Clear search"
-              title="Clear search"
+              onClick={() => setSearchTerm('')}
             >
               ✕
             </button>
           )}
         </div>
+
         <div className="search-info">
-          Showing {filteredData.length} of {employees.length} employees
+          Showing {filteredData.length} of {employees.length}
         </div>
       </div>
 
-      <div className="grid-wrapper ag-theme-quartz" style={{ height: '100%' }}>
-        {filteredData && filteredData.length > 0 ? (
-          <AgGridReact
-            ref={gridRef}
-            columnDefs={columnDefs}
-            rowData={filteredData}
-            defaultColDef={defaultColDef}
-            pagination={true}
-            paginationPageSize={25}
-            paginationPageSizeSelector={[10, 25, 50, 100]}
-            suppressMovableColumns={false}
-            enableCellTextSelection={true}
-            rowSelection="multiple"
-            suppressRowClickSelection={false}
-            animateRows={true}
-            autoSizeStrategy={{ type: 'fitGridWidth' }}
-            getRowHeight={() => 40}
-            style={{ height: '100%', width: '100%' }}
-          />
-        ) : (
-          <div style={{ padding: '20px', textAlign: 'center' }}>No employees found</div>
-        )}
+      {/* Grid */}
+      <div className="grid-wrapper ag-theme-quartz">
+        <AgGridReact
+          ref={gridRef}
+          columnDefs={columnDefs}
+          rowData={filteredData}
+          defaultColDef={defaultColDef}
+          pagination={true}
+          paginationPageSize={25}
+          rowSelection="multiple"
+          animateRows={true}
+          enableBrowserTooltips={true}   // ✅ Tooltip enabled
+          onGridReady={(params) => params.api.sizeColumnsToFit()}
+          onGridSizeChanged={(params) => params.api.sizeColumnsToFit()}
+        />
       </div>
     </div>
   );
