@@ -20,11 +20,34 @@
   --ag-row-height: 60px;
 }
 
-/* ✅ Ellipsis for all cells */
+/* ✅ Ellipsis */
 .ag-theme-quartz .ag-cell-value {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* ✅ YOUR ORIGINAL STATUS STYLES (unchanged) */
+.status-active {
+  display: inline-block;
+  padding: 6px 14px;
+  background-color: #4caf50;
+  color: white;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-inactive {
+  display: inline-block;
+  padding: 6px 14px;
+  background-color: #f44336;
+  color: white;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 /* Search */

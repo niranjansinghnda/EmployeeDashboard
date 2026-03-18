@@ -15,12 +15,7 @@ const EmployeeDataGrid = ({ employees }) => {
     { headerName: 'First Name', field: 'firstName', flex: 1, minWidth: 120 },
     { headerName: 'Last Name', field: 'lastName', flex: 1, minWidth: 120 },
 
-    {
-      headerName: 'Email',
-      field: 'email',
-      flex: 2,
-      minWidth: 220,
-    },
+    { headerName: 'Email', field: 'email', flex: 2, minWidth: 220 },
 
     { headerName: 'Department', field: 'department', flex: 1.2, minWidth: 140 },
     { headerName: 'Position', field: 'position', flex: 1.5, minWidth: 160 },
@@ -40,12 +35,17 @@ const EmployeeDataGrid = ({ employees }) => {
     { headerName: 'Rating', field: 'performanceRating', flex: 0.7, minWidth: 100 },
     { headerName: 'Projects', field: 'projectsCompleted', flex: 0.7, minWidth: 100 },
 
+    // ✅ KEEP your original badge UI
     {
       headerName: 'Status',
       field: 'isActive',
       flex: 0.8,
       minWidth: 110,
-      valueFormatter: (params) => (params.value ? 'Active' : 'Inactive'),
+      cellRenderer: (params) => (
+        <span className={params.value ? 'status-active' : 'status-inactive'}>
+          {params.value ? 'Active' : 'Inactive'}
+        </span>
+      ),
     },
 
     {
@@ -81,7 +81,6 @@ const EmployeeDataGrid = ({ employees }) => {
     },
   };
 
-  // ✅ Search
   const filteredData = useMemo(() => {
     if (!searchTerm.trim()) return employees;
 
@@ -137,7 +136,8 @@ const EmployeeDataGrid = ({ employees }) => {
           paginationPageSize={25}
           rowSelection="multiple"
           animateRows={true}
-          enableBrowserTooltips={true}   // ✅ Tooltip enabled
+          rowHeight={45}
+          enableBrowserTooltips={true}  // ✅ hover shows full data
           onGridReady={(params) => params.api.sizeColumnsToFit()}
           onGridSizeChanged={(params) => params.api.sizeColumnsToFit()}
         />
