@@ -1,11 +1,8 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import './EmployeeDataGrid.css';
-
-ModuleRegistry.registerModules([AllCommunityModule]);
 
 const EmployeeDataGrid = ({ employees }) => {
   const [searchTerm, setSearchTerm] = useState('');
